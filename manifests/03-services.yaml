@@ -1,0 +1,54 @@
+# ============================================
+# Service（服務）定義
+# ============================================
+# Service 是 Kubernetes 中用來暴露應用程式的方式
+# 它為 Pod 提供一個穩定的網路端點
+
+# --- Apple 服務：ClusterIP 類型 ---
+# ClusterIP 是預設類型，只能在叢集內部存取
+# 我們會透過 Ingress 來讓外部存取這個服務
+apiVersion: v1
+kind: Service
+metadata:
+  name: apple-service
+  namespace: demo
+spec:
+  type: ClusterIP  # 只在叢集內部可存取
+  selector:
+    app: apple
+  ports:
+    - port: 80         # Service 對外的端口
+      targetPort: 5678 # Pod 內部的端口
+
+---
+# --- Banana 服務：ClusterIP 類型 ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: banana-service
+  namespace: demo
+spec:
+  type: ClusterIP
+  selector:
+    app: banana
+  ports:
+    - port: 80
+      targetPort: 5678
+
+---
+# --- Cherry 服務：LoadBalancer 類型 ---
+# LoadBalancer 會向外部暴露服務，並取得一個外部 IP
+# 在雲端環境（如 AWS、GCP）會自動建立雲端負載平衡器
+# 在 Kind 環境中，我們使用 MetalLB 來模擬這個功能
+apiVersion: v1
+kind: Service
+metadata:
+  name: cherry-service
+  namespace: demo
+spec:
+  type: LoadBalancer  # 使用外部負載平衡器
+  selector:
+    app: cherry
+  ports:
+    - port: 8080       # 外部存取的端口
+      targetPort: 5678 # Pod 內部的端口

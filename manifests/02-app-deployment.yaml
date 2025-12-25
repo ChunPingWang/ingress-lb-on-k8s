@@ -1,0 +1,83 @@
+# ============================================
+# 示範應用程式 - Deployment
+# ============================================
+# Deployment 是用來管理 Pod（容器）的資源
+# 它會確保指定數量的 Pod 一直在運行
+
+# --- 應用程式 A：Apple 服務 ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apple-app
+  namespace: demo
+spec:
+  replicas: 2  # 運行 2 個副本
+  selector:
+    matchLabels:
+      app: apple
+  template:
+    metadata:
+      labels:
+        app: apple
+    spec:
+      containers:
+        - name: apple-app
+          # 使用簡單的 nginx 映像，並自訂回應內容
+          image: hashicorp/http-echo:1.0
+          args:
+            - "-text=🍎 這是 Apple 服務！"
+            - "-listen=:5678"
+          ports:
+            - containerPort: 5678
+
+---
+# --- 應用程式 B：Banana 服務 ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: banana-app
+  namespace: demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: banana
+  template:
+    metadata:
+      labels:
+        app: banana
+    spec:
+      containers:
+        - name: banana-app
+          image: hashicorp/http-echo:1.0
+          args:
+            - "-text=🍌 這是 Banana 服務！"
+            - "-listen=:5678"
+          ports:
+            - containerPort: 5678
+
+---
+# --- 應用程式 C：Cherry 服務（用於 LoadBalancer 示範）---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cherry-app
+  namespace: demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: cherry
+  template:
+    metadata:
+      labels:
+        app: cherry
+    spec:
+      containers:
+        - name: cherry-app
+          image: hashicorp/http-echo:1.0
+          args:
+            - "-text=🍒 這是 Cherry 服務（透過 LoadBalancer 存取）！"
+            - "-listen=:5678"
+          ports:
+            - containerPort: 5678

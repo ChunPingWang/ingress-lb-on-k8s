@@ -1,0 +1,30 @@
+# Kind Cluster 設定檔
+# 這個設定檔會建立一個有 1 個 control-plane 和 2 個 worker 節點的 K8s 叢集
+# 同時會開放 80 和 443 端口給 Ingress 使用
+
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: demo-cluster
+nodes:
+  # Control Plane 節點（主控節點）
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    # 將本機的 8081 和 8444 端口映射到 container 內部
+    # 這樣 Ingress Controller 才能接收外部流量
+    # 注意：因為 80/443 已被佔用，改用 8081/8444
+    extraPortMappings:
+      - containerPort: 80
+        hostPort: 8081
+        protocol: TCP
+      - containerPort: 443
+        hostPort: 8444
+        protocol: TCP
+  # Worker 節點 1
+  - role: worker
+  # Worker 節點 2
+  - role: worker

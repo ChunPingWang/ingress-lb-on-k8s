@@ -1,0 +1,43 @@
+# ============================================
+# Ingress 設定
+# ============================================
+# Ingress 是 Kubernetes 中管理外部存取的資源
+# 它可以根據 URL 路徑或主機名稱，將流量導向不同的服務
+#
+# 想像 Ingress 就像是一個「聰明的接待員」：
+# - 客人（請求）來到門口
+# - 接待員根據客人要去的「部門」（URL 路徑）
+# - 把客人帶到正確的「辦公室」（後端服務）
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: demo-ingress
+  namespace: demo
+  annotations:
+    # 重寫 URL 路徑（把 /apple 變成 /）
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  # 指定使用 NGINX Ingress Controller
+  ingressClassName: nginx
+  rules:
+    # 規則：根據路徑導向不同服務
+    - http:
+        paths:
+          # 路徑 /apple -> 導向 Apple 服務
+          - path: /apple
+            pathType: Prefix
+            backend:
+              service:
+                name: apple-service
+                port:
+                  number: 80
+
+          # 路徑 /banana -> 導向 Banana 服務
+          - path: /banana
+            pathType: Prefix
+            backend:
+              service:
+                name: banana-service
+                port:
+                  number: 80

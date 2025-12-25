@@ -1,0 +1,12 @@
+# ============================================
+# 建立示範應用的 Namespace（命名空間）
+# ============================================
+# Namespace 就像是資料夾，用來把相關的資源放在一起
+# 這樣可以更好地組織和管理 Kubernetes 資源
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: demo
+  labels:
+    app: demo
