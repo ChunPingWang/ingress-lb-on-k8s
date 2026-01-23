@@ -12,6 +12,10 @@
   - [什麼時候「必須」安裝？](#什麼時候必須安裝)
   - [決策流程圖](#決策流程圖)
 - [環境需求](#環境需求)
+  - [安裝 Docker](#安裝-docker)
+  - [安裝 Kind](#安裝-kind)
+  - [安裝 kubectl](#安裝-kubectl)
+  - [檢查安裝](#檢查安裝)
 - [快速開始](#快速開始)
 - [分步安裝教學](#分步安裝教學)
 - [測試服務](#測試服務)
@@ -336,6 +340,202 @@ LoadBalancer 取得外部 IP：172.18.255.200
 - **Docker Desktop**：用來運行容器
 - **Kind**：用來在 Docker 中建立 Kubernetes 叢集
 - **kubectl**：Kubernetes 的命令列工具
+
+### 安裝 Docker
+
+Docker 是運行容器的基礎平台。
+
+#### Windows
+
+1. 下載 [Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/)
+2. 執行安裝程式，依照指示完成安裝
+3. 安裝完成後重新啟動電腦
+4. 啟動 Docker Desktop，等待 Docker 引擎啟動完成
+
+> **注意**：Windows 需要啟用 WSL 2 或 Hyper-V。安裝程式會自動引導你完成設定。
+
+#### macOS
+
+**方法一：使用安裝程式**
+1. 下載 [Docker Desktop for Mac](https://docs.docker.com/desktop/setup/install/mac-install/)
+   - Apple Silicon (M1/M2/M3)：選擇 Apple Silicon 版本
+   - Intel 晶片：選擇 Intel 版本
+2. 開啟 `.dmg` 檔案，將 Docker 拖曳到 Applications 資料夾
+3. 啟動 Docker Desktop
+
+**方法二：使用 Homebrew**
+```bash
+brew install --cask docker
+```
+
+#### Linux
+
+**Ubuntu / Debian：**
+```bash
+# 更新套件索引
+sudo apt-get update
+
+# 安裝必要套件
+sudo apt-get install -y ca-certificates curl gnupg
+
+# 新增 Docker 官方 GPG 金鑰
+sudo install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+sudo chmod a+r /etc/apt/keyrings/docker.gpg
+
+# 設定套件庫
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \
+  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+# 安裝 Docker
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+# 讓目前使用者可以執行 Docker（不用 sudo）
+sudo usermod -aG docker $USER
+newgrp docker
+```
+
+**CentOS / RHEL / Fedora：**
+```bash
+# 安裝必要套件
+sudo yum install -y yum-utils
+
+# 新增 Docker 套件庫
+sudo yum-config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo
+
+# 安裝 Docker
+sudo yum install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+# 啟動 Docker 服務
+sudo systemctl start docker
+sudo systemctl enable docker
+
+# 讓目前使用者可以執行 Docker（不用 sudo）
+sudo usermod -aG docker $USER
+newgrp docker
+```
+
+---
+
+### 安裝 Kind
+
+Kind（Kubernetes IN Docker）讓你可以在 Docker 容器中運行 Kubernetes 叢集。
+
+#### Windows
+
+**方法一：使用 Chocolatey**
+```powershell
+choco install kind
+```
+
+**方法二：手動下載**
+```powershell
+# 下載執行檔
+curl.exe -Lo kind-windows-amd64.exe https://kind.sigs.k8s.io/dl/v0.27.0/kind-windows-amd64
+
+# 移動到 PATH 目錄（以系統管理員身份執行）
+Move-Item .\kind-windows-amd64.exe C:\Windows\System32\kind.exe
+```
+
+#### macOS
+
+**方法一：使用 Homebrew（推薦）**
+```bash
+brew install kind
+```
+
+**方法二：手動下載**
+```bash
+# Apple Silicon (M1/M2/M3)
+curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.27.0/kind-darwin-arm64
+
+# Intel
+curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.27.0/kind-darwin-amd64
+
+# 設定執行權限並移動到 PATH
+chmod +x ./kind
+sudo mv ./kind /usr/local/bin/kind
+```
+
+#### Linux
+
+```bash
+# x86_64 / AMD64
+curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.27.0/kind-linux-amd64
+
+# ARM64
+# curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.27.0/kind-linux-arm64
+
+# 設定執行權限並移動到 PATH
+chmod +x ./kind
+sudo mv ./kind /usr/local/bin/kind
+```
+
+---
+
+### 安裝 kubectl
+
+kubectl 是 Kubernetes 的命令列工具，用來與叢集互動。
+
+#### Windows
+
+**方法一：使用 Chocolatey**
+```powershell
+choco install kubernetes-cli
+```
+
+**方法二：使用 winget**
+```powershell
+winget install -e --id Kubernetes.kubectl
+```
+
+**方法三：手動下載**
+```powershell
+# 下載最新版本
+curl.exe -LO "https://dl.k8s.io/release/v1.32.0/bin/windows/amd64/kubectl.exe"
+
+# 移動到 PATH 目錄（以系統管理員身份執行）
+Move-Item .\kubectl.exe C:\Windows\System32\kubectl.exe
+```
+
+#### macOS
+
+**方法一：使用 Homebrew（推薦）**
+```bash
+brew install kubectl
+```
+
+**方法二：手動下載**
+```bash
+# Apple Silicon (M1/M2/M3)
+curl -LO "https://dl.k8s.io/release/v1.32.0/bin/darwin/arm64/kubectl"
+
+# Intel
+curl -LO "https://dl.k8s.io/release/v1.32.0/bin/darwin/amd64/kubectl"
+
+# 設定執行權限並移動到 PATH
+chmod +x ./kubectl
+sudo mv ./kubectl /usr/local/bin/kubectl
+```
+
+#### Linux
+
+```bash
+# x86_64 / AMD64
+curl -LO "https://dl.k8s.io/release/v1.32.0/bin/linux/amd64/kubectl"
+
+# ARM64
+# curl -LO "https://dl.k8s.io/release/v1.32.0/bin/linux/arm64/kubectl"
+
+# 設定執行權限並移動到 PATH
+chmod +x ./kubectl
+sudo mv ./kubectl /usr/local/bin/kubectl
+```
+
+---
 
 ### 檢查安裝
 
