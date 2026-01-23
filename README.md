@@ -345,14 +345,37 @@ LoadBalancer 取得外部 IP：172.18.255.200
 
 Docker 是運行容器的基礎平台。
 
-#### Windows
+#### Windows（推薦使用 WSL2）
+
+> **為什麼推薦 WSL2？**
+> - 本專案的所有 shell script 都可以直接在 WSL2 中執行
+> - Docker 在 WSL2 中效能更好
+> - 開發體驗與 Linux 生產環境一致
+
+**步驟 1：安裝 WSL2**
+
+以系統管理員身份開啟 PowerShell，執行：
+```powershell
+wsl --install
+```
+安裝完成後重新啟動電腦。預設會安裝 Ubuntu 發行版。
+
+**步驟 2：安裝 Docker Desktop**
 
 1. 下載 [Docker Desktop for Windows](https://docs.docker.com/desktop/setup/install/windows-install/)
-2. 執行安裝程式，依照指示完成安裝
+2. 執行安裝程式，**確保勾選「Use WSL 2 instead of Hyper-V」**
 3. 安裝完成後重新啟動電腦
-4. 啟動 Docker Desktop，等待 Docker 引擎啟動完成
+4. 啟動 Docker Desktop → Settings → Resources → WSL Integration
+5. 啟用你的 WSL2 發行版（如 Ubuntu）
 
-> **注意**：Windows 需要啟用 WSL 2 或 Hyper-V。安裝程式會自動引導你完成設定。
+**步驟 3：驗證 WSL2 中可以使用 Docker**
+
+開啟 WSL2 終端機（在開始選單搜尋 Ubuntu），執行：
+```bash
+docker --version
+```
+
+> 後續的 Kind 和 kubectl 請在 WSL2 中使用 Linux 的安裝方式。
 
 #### macOS
 
@@ -424,20 +447,16 @@ newgrp docker
 
 Kind（Kubernetes IN Docker）讓你可以在 Docker 容器中運行 Kubernetes 叢集。
 
-#### Windows
+#### Windows（在 WSL2 中安裝）
 
-**方法一：使用 Chocolatey**
-```powershell
-choco install kind
-```
+在 WSL2 終端機中執行（與 Linux 相同）：
+```bash
+# 下載 Kind
+curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.27.0/kind-linux-amd64
 
-**方法二：手動下載**
-```powershell
-# 下載執行檔
-curl.exe -Lo kind-windows-amd64.exe https://kind.sigs.k8s.io/dl/v0.27.0/kind-windows-amd64
-
-# 移動到 PATH 目錄（以系統管理員身份執行）
-Move-Item .\kind-windows-amd64.exe C:\Windows\System32\kind.exe
+# 設定執行權限並移動到 PATH
+chmod +x ./kind
+sudo mv ./kind /usr/local/bin/kind
 ```
 
 #### macOS
@@ -480,25 +499,16 @@ sudo mv ./kind /usr/local/bin/kind
 
 kubectl 是 Kubernetes 的命令列工具，用來與叢集互動。
 
-#### Windows
+#### Windows（在 WSL2 中安裝）
 
-**方法一：使用 Chocolatey**
-```powershell
-choco install kubernetes-cli
-```
+在 WSL2 終端機中執行（與 Linux 相同）：
+```bash
+# 下載 kubectl
+curl -LO "https://dl.k8s.io/release/v1.32.0/bin/linux/amd64/kubectl"
 
-**方法二：使用 winget**
-```powershell
-winget install -e --id Kubernetes.kubectl
-```
-
-**方法三：手動下載**
-```powershell
-# 下載最新版本
-curl.exe -LO "https://dl.k8s.io/release/v1.32.0/bin/windows/amd64/kubectl.exe"
-
-# 移動到 PATH 目錄（以系統管理員身份執行）
-Move-Item .\kubectl.exe C:\Windows\System32\kubectl.exe
+# 設定執行權限並移動到 PATH
+chmod +x ./kubectl
+sudo mv ./kubectl /usr/local/bin/kubectl
 ```
 
 #### macOS
